@@ -1,7 +1,26 @@
 stages:
-  - validate
+  - test
 
-validate:
-  image: alpine:3.20
+variables:
+  NODE_VERSION: "18"
+  CI: "true"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+    - .npm/
+
+test:
+  stage: test
+  image: node:18-alpine
   script:
-    - echo CI_VALIDATION_OK
+    - npm ci --no-audit --no-fund
+    - npm test
+  coverage: '/All files.*?(\d+\.\d+%)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+    expire_in: 1 hour
